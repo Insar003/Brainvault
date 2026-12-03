@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrainVault</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #111116;
+      --surface-2: #191922;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #f4f4f6;
+      --muted: #9395a5;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-2: #22d3ee;
+      --radius: 15px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 36px 11px 38px;
+      border-radius: 13px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 4px 6px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0 10px;
+      scrollbar-width: none;
+      font-size: 13px;
+    }
+
+    .breadcrumbs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .crumb {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .crumb.current {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .crumb-sep {
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    .type-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .type-tab {
+      flex: 0 0 auto;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .type-tab.active {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 8px 0 8px 2px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Google Drive style folder row */
+    .folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .folder-card:active {
+      background: var(--surface-2);
+    }
+
+    .folder-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .folder-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex: 0 0 auto;
+    }
+
+    .folder-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .folder-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .folder-menu-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      padding: 4px 8px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    /* File / Note card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .type-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex: 0 0 auto;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .card-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: #c7d2fe;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .badge-idx {
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+    }
+
+    .snippet {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: var(--surface-2);
+      border-left: 2px solid var(--accent-2);
+      padding: 6px 9px;
+      border-radius: 6px;
+    }
+
+    .card-content {
+      font-size: 13px;
+      color: #c9cbd6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tags {
+      font-size: 12px;
+      color: var(--accent-2);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 8px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-icon {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .empty strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 5px;
+      font-size: 15px;
+    }
+
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      font-size: 26px;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    .banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: #121218;
+      border-top: 1px solid var(--border-strong);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: #1f2029;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 11px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">🧠</div>
+        <div>
+          <h1>BrainVault</h1>
+          <div class="subtitle" id="userSubtitle">Умный архив v2.0</div>
+        </div>
+      </div>
+      <button class="header-btn" id="newFolderBtn">+ Папка</button>
+    </header>
+
+    <div class="banner" id="outsideBanner">
+      Открой приложение через своего Telegram-бота, чтобы управлять папками и файлами.
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Поиск по названиям, папкам и тексту файлов..." />
+      <button class="clear-btn" id="clearSearch" aria-label="Очистить">✕</button>
+    </div>
+
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+
+    <div class="type-tabs" id="typeTabs">
+      <button class="type-tab active" data-type="all">Все</button>
+      <button class="type-tab" data-type="document">📄 Файлы</button>
+      <button class="type-tab" data-type="media">🖼 Медиа</button>
+      <button class="type-tab" data-type="link">🔗 Ссылки</button>
+      <button class="type-tab" data-type="text">📝 Заметки</button>
+    </div>
+
+    <div id="foldersSection"></div>
+    <div id="itemsSection"></div>
+  </div>
+
+  <button class="fab" id="addNoteBtn" title="Добавить заметку или ссылку">+</button>
+
+  <!-- Create / Edit Note Modal -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <h2 id="noteModalTitle">Новая заметка</h2>
+      <div class="field">
+        <label for="fTitle">Название</label>
+        <input id="fTitle" placeholder="Например: Контрольная точка №1" />
+      </div>
+      <div class="field">
+        <label for="fFolder">Папка</label>
+        <select id="fFolder"></select>
+      </div>
+      <div class="field">
+        <label for="fTags">Теги</label>
+        <input id="fTags" placeholder="#конспект #важно" />
+      </div>
+      <div class="field">
+        <label for="fContent">Текст или ссылка</label>
+        <textarea id="fContent" placeholder="Заметка или https://..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelNoteModal">Отмена</button>
+        <button class="btn btn-primary" id="saveNoteModal">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Rename Folder Modal -->
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal">
+      <h2 id="folderModalTitle">Новая папка</h2>
+      <div class="field">
+        <label for="folderNameInput">Название папки</label>
+        <input id="folderNameInput" placeholder="Например: Уроки, Методички, Конспекты..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelFolderModal">Отмена</button>
+        <button class="btn btn-primary" id="saveFolderModal">Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder Actions Sheet -->
+  <div class="modal-backdrop" id="folderActionModal">
+    <div class="modal">
+      <h2 id="folderActionTitle">Папка</h2>
+      <button class="btn" id="renameFolderAction">✏️ Переименовать папку</button>
+      <button class="btn btn-danger" id="deleteFolderAction">🗑 Удалить папку (файлы останутся в «Без папки»)</button>
+      <button class="btn" id="cancelFolderAction">Отмена</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor("#070709");
+      tg.setBackgroundColor("#070709");
+    }
+
+    const initData = tg?.initData || "";
+    const state = {
+      folderId: null,
+      q: "",
+      itemType: "all",
+      breadcrumbs: [],
+      subfolders: [],
+      allFolders: [],
+      items: [],
+      editingNoteId: null,
+      editingFolderId: null,
+      selectedFolder: null,
+    };
+
+    const ICONS = {
+      document: "📄",
+      photo: "🖼",
+      link: "🔗",
+      text: "📝",
+      voice: "🎙",
+      audio: "🎵",
+      video: "🎬",
+    };
+
+    function haptic(type = "light") {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDate(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      } catch (_) { return ""; }
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData,
+          ...(options.headers || {}),
+        },
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Ошибка запроса");
+      }
+      return res.json();
+    }
+
+    async function loadBrowse() {
+      if (!initData) {
+        document.getElementById("outsideBanner").style.display = "block";
+        document.getElementById("foldersSection").innerHTML = "";
+        document.getElementById("itemsSection").innerHTML = `
+          <div class="empty"><strong>Открой через Telegram</strong>Запусти BrainVault из меню своего бота.</div>
+        `;
+        return;
+      }
+
+      const params = new URLSearchParams();
+      if (state.folderId !== null) params.set("folder_id", String(state.folderId));
+      if (state.q.trim()) params.set("q", state.q.trim());
+      if (state.itemType !== "all") params.set("item_type", state.itemType);
+
+      try {
+        const data = await api(`/api/browse?${params.toString()}`);
+        state.breadcrumbs = data.breadcrumbs || [];
+        state.subfolders = data.subfolders || [];
+        state.allFolders = data.all_folders || [];
+        state.items = data.items || [];
+        if (data.user?.first_name) {
+          document.getElementById("userSubtitle").textContent = `Архив: ${data.user.first_name}`;
+        }
+        renderBreadcrumbs();
+        renderFolders();
+        renderItems();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function renderBreadcrumbs() {
+      const el = document.getElementById("breadcrumbs");
+      if (state.q.trim()) {
+        el.innerHTML = `<span class="crumb current">🔍 Результаты поиска по всему архиву</span>`;
+        return;
+      }
+      const parts = [
+        `<button class="crumb ${state.folderId === null ? "current" : ""}" data-nav="root">🏠 Главная</button>`
+      ];
+      state.breadcrumbs.forEach((b, idx) => {
+        const isLast = idx === state.breadcrumbs.length - 1;
+        parts.push(`<span class="crumb-sep">›</span>`);
+        parts.push(`<button class="crumb ${isLast ? "current" : ""}" data-nav="${b.id}">${escapeHtml(b.name)}</button>`);
+      });
+      el.innerHTML = parts.join("");
+
+      el.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          haptic("light");
+          state.folderId = btn.dataset.nav === "root" ? null : Number(btn.dataset.nav);
+          loadBrowse();
+        });
+      });
+    }
+
+    function renderFolders() {
+      const wrap = document.getElementById("foldersSection");
+      if (!state.subfolders.length) {
+        wrap.innerHTML = "";
+        return;
+      }
+      const label = state.q.trim() ? "Найденные папки" : (state.folderId === null ? "Папки" : "Подпапки");
+      wrap.innerHTML = `
+        <div class="section-label">${label}</div>
+        <div class="list">
+          ${state.subfolders.map((f) => {
+            const metaParts = [];
+            if (f.sub_count > 0) metaParts.push(`подпапок: ${f.sub_count}`);
+            metaParts.push(`файлов: ${f.notes_count}`);
+            return `
+              <div class="folder-card" data-open-folder="${f.id}">
+                <div class="folder-left">
+                  <div class="folder-icon">📁</div>
+                  <div style="min-width:0">
+                    <div class="folder-name">${escapeHtml(f.name)}</div>
+                    <div class="folder-sub">${metaParts.join(" · ")}</div>
+                  </div>
+                </div>
+                <button class="folder-menu-btn" data-folder-menu="${f.id}" aria-label="Меню">⋮</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      wrap.querySelectorAll("[data-open-folder]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("[data-folder-menu]")) return;
+          haptic("light");
+          state.q = "";
+          document.getElementById("searchInput").value = "";
+          document.getElementById("clearSearch").style.display = "none";
+          state.folderId = Number(card.dataset.openFolder);
+          loadBrowse();
+        });
+      });
+
+      wrap.querySelectorAll("[data-folder-menu]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          haptic("light");
+          const fid = Number(btn.dataset.folderMenu);
+          state.selectedFolder = state.subfolders.find((f) => f.id === fid) || null;
+          if (!state.selectedFolder) return;
+          document.getElementById("folderActionTitle").textContent = `📁 ${state.selectedFolder.name}`;
+          document.getElementById("folderActionModal").classList.add("open");
+        });
+      });
+    }
+
+    function renderItems() {
+      const wrap = document.getElementById("itemsSection");
+      const label = state.q.trim()
+        ? `Найденные файлы (${state.items.length})`
+        : (state.folderId === null ? "Без папки" : "Файлы в папке");
+
+      if (!state.items.length) {
+        if (!state.subfolders.length) {
+          wrap.innerHTML = `
+            <div class="empty">
+              <strong>Здесь пока пусто</strong>
+              Кидай боту лабки, PDF, фото или заметки — он сам разложит их по предметам или спросит папку.
+            </div>
+          `;
+        } else {
+          wrap.innerHTML = "";
+        }
+        return;
+      }
+
+      wrap.innerHTML = `
+        <div class="section-label">${label}</div>
+        <div class="list">
+          ${state.items.map((item) => {
+            const icon = ICONS[item.item_type] || "📌";
+            const showContent = item.content && item.content !== item.title;
+            return `
+              <div class="card">
+                <div class="card-title-wrap">
+                  <div class="type-icon">${icon}</div>
+                  <div style="min-width:0;flex:1">
+                    <div class="card-title">${escapeHtml(item.title)}</div>
+                    <div class="card-meta">
+                      ${state.q.trim() ? `<span class="badge">${escapeHtml(item.folder_path)}</span>` : ""}
+                      ${item.has_extracted ? `<span class="badge-idx">🔎 Текст</span>` : ""}
+                      <span>${formatDate(item.created_at)}</span>
+                    </div>
+                  </div>
+                </div>
+                ${item.snippet ? `<div class="snippet">${escapeHtml(item.snippet)}</div>` : ""}
+                ${!item.snippet && showContent ? `<div class="card-content">${escapeHtml(item.content)}</div>` : ""}
+                ${item.tags ? `<div class="card-tags">${escapeHtml(item.tags)}</div>` : ""}
+                <div class="card-actions">
+                  <button class="btn btn-primary" data-send="${item.id}">📩 В чат</button>
+                  <button class="btn" data-edit="${item.id}">✏️ / 📁</button>
+                  <button class="btn btn-icon btn-danger" data-del="${item.id}" aria-label="Удалить">🗑</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      wrap.querySelectorAll("[data-send]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          haptic("medium");
+          btn.disabled = true;
+          try {
+            await api(`/api/items/${btn.dataset.send}/send`, { method: "POST" });
+            showToast("Отправлено в чат Telegram");
+          } catch (e) {
+            showToast(e.message);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      wrap.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.items.find((i) => String(i.id) === btn.dataset.edit);
+          if (item) openNoteModal(item);
+        });
+      });
+
+      wrap.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          haptic("light");
+          if (!confirm("Удалить эту запись?")) return;
+          try {
+            await api(`/api/items/${btn.dataset.del}`, { method: "DELETE" });
+            showToast("Удалено");
+            loadBrowse();
+          } catch (e) {
+            showToast(e.message);
+          }
+        });
+      });
+    }
+
+    // Search
+    const searchInput = document.getElementById("searchInput");
+    const clearSearch = document.getElementById("clearSearch");
+    let searchTimer = null;
+    searchInput.addEventListener("input", () => {
+      state.q = searchInput.value;
+      clearSearch.style.display = state.q ? "block" : "none";
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadBrowse, 260);
+    });
+    clearSearch.addEventListener("click", () => {
+      searchInput.value = "";
+      state.q = "";
+      clearSearch.style.display = "none";
+      loadBrowse();
+    });
+
+    // Type tabs
+    document.querySelectorAll(".type-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        haptic("light");
+        document.querySelectorAll(".type-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.itemType = tab.dataset.type;
+        loadBrowse();
+      });
+    });
+
+    // Note Modal
+    const noteModal = document.getElementById("noteModal");
+    const fTitle = document.getElementById("fTitle");
+    const fFolder = document.getElementById("fFolder");
+    const fTags = document.getElementById("fTags");
+    const fContent = document.getElementById("fContent");
+
+    function populateFolderSelect(selectedId) {
+      const opts = [`<option value="">📥 Без папки</option>`];
+      state.allFolders.forEach((f) => {
+        opts.push(`<option value="${f.id}">${escapeHtml(f.path)}</option>`);
+      });
+      fFolder.innerHTML = opts.join("");
+      fFolder.value = selectedId !== null && selectedId !== undefined ? String(selectedId) : "";
+    }
+
+    function openNoteModal(item = null) {
+      haptic("light");
+      state.editingNoteId = item ? item.id : null;
+      document.getElementById("noteModalTitle").textContent = item ? "Редактировать / перенести" : "Новая заметка или ссылка";
+      fTitle.value = item ? item.title : "";
+      populateFolderSelect(item ? item.folder_id : state.folderId);
+      fTags.value = item ? item.tags : "";
+      fContent.value = item ? item.content : "";
+      noteModal.classList.add("open");
+    }
+
+    document.getElementById("addNoteBtn").addEventListener("click", () => openNoteModal(null));
+    document.getElementById("cancelNoteModal").addEventListener("click", () => noteModal.classList.remove("open"));
+    noteModal.addEventListener("click", (e) => { if (e.target === noteModal) noteModal.classList.remove("open"); });
+
+    document.getElementById("saveNoteModal").addEventListener("click", async () => {
+      const title = fTitle.value.trim();
+      if (!title) { showToast("Укажи название"); return; }
+      const folderVal = fFolder.value;
+      const folderId = folderVal ? Number(folderVal) : null;
+
+      try {
+        if (state.editingNoteId) {
+          await api(`/api/items/${state.editingNoteId}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              title,
+              folder_id: folderId,
+              clear_folder: folderId === null,
+              tags: fTags.value.trim(),
+              content: fContent.value.trim(),
+            }),
+          });
+          showToast("Сохранено");
+        } else {
+          await api("/api/items", {
+            method: "POST",
+            body: JSON.stringify({
+              title,
+              folder_id: folderId,
+              tags: fTags.value.trim(),
+              content: fContent.value.trim(),
+            }),
+          });
+          showToast("Добавлено");
+        }
+        noteModal.classList.remove("open");
+        loadBrowse();
+      } catch (e) {
+        showToast(e.message);
+      }
+    });
+
+    // Folder Modal (Create / Rename)
+    const folderModal = document.getElementById("folderModal");
+    const folderNameInput = document.getElementById("folderNameInput");
+
+    document.getElementById("newFolderBtn").addEventListener("click", () => {
+      haptic("light");
+      state.editingFolderId = null;
+      document.getElementById("folderModalTitle").textContent =
+        state.folderId === null ? "Новая папка (в корне)" : "Новая подпапка";
+      document.getElementById("saveFolderModal").textContent = "Создать";
+      folderNameInput.value = "";
+      folderModal.classList.add("open");
+      setTimeout(() => folderNameInput.focus(), 100);
+    });
+
+    document.getElementById("cancelFolderModal").addEventListener("click", () => folderModal.classList.remove("open"));
+    folderModal.addEventListener("click", (e) => { if (e.target === folderModal) folderModal.classList.remove("open"); });
+
+    document.getElementById("saveFolderModal").addEventListener("click", async () => {
+      const name = folderNameInput.value.trim();
+      if (!name) { showToast("Введи название папки"); return; }
+      try {
+        if (state.editingFolderId) {
+          await api(`/api/folders/${state.editingFolderId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ name }),
+          });
+          showToast("Папка переименована");
+        } else {
+          await api("/api/folders", {
+            method: "POST",
+            body: JSON.stringify({ name, parent_id: state.folderId }),
+          });
+          showToast("Папка создана");
+        }
+        folderModal.classList.remove("open");
+        loadBrowse();
+      } catch (e) {
+        showToast(e.message);
+      }
+    });
+
+    // Folder Actions Modal
+    const folderActionModal = document.getElementById("folderActionModal");
+    document.getElementById("cancelFolderAction").addEventListener("click", () => folderActionModal.classList.remove("open"));
+    folderActionModal.addEventListener("click", (e) => { if (e.target === folderActionModal) folderActionModal.classList.remove("open"); });
+
+    document.getElementById("renameFolderAction").addEventListener("click", () => {
+      if (!state.selectedFolder) return;
+      folderActionModal.classList.remove("open");
+      state.editingFolderId = state.selectedFolder.id;
+      document.getElementById("folderModalTitle").textContent = "Переименовать папку";
+      document.getElementById("saveFolderModal").textContent = "Сохранить";
+      folderNameInput.value = state.selectedFolder.name;
+      folderModal.classList.add("open");
+    });
+
+    document.getElementById("deleteFolderAction").addEventListener("click", async () => {
+      if (!state.selectedFolder) return;
+      if (!confirm(`Удалить папку «${state.selectedFolder.name}»? Файлы внутри не пропадут и перейдут в «Без папки».`)) return;
+      try {
+        await api(`/api/folders/${state.selectedFolder.id}`, { method: "DELETE" });
+        folderActionModal.classList.remove("open");
+        showToast("Папка удалена");
+        loadBrowse();
+      } catch (e) {
+        showToast(e.message);
+      }
+    });
+
+    loadBrowse();
+  </script>
+</body>
+</html>
